@@ -514,6 +514,10 @@ export function spindle(typ, spindle){
         case "max":
             write("G26 "+spindle);
         break;
+
+        case "min":
+            write("G25 "+spindle);
+        break;
     }
 }
 
