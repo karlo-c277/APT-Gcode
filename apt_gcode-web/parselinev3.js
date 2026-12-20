@@ -35,7 +35,7 @@ export class catiav5_1_0{
             insideToler,        outsideToler,   Toler,      programEnd,     partno,
             tlon,               helix,          godlta,     goto,           spindle,
             feed,               coolant,        airPurge,   delay,          cycle,
-            psis,               cutcom,         change_tool
+            psis,               cutcom,         change_tool,header
         } = this.func;
 
         let D;
@@ -57,6 +57,7 @@ export class catiav5_1_0{
                     wError("ERROR with cutter \n***"+ line+"\nElements: "+elements2);
                 }                
             break;
+            
             case "COMPENSATION":
                 D = compensation_chg(false,elements2);
                 if (D){

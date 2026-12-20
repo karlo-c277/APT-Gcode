@@ -10,12 +10,13 @@ export function header(){
         write("#DEFINE THE WORKPIECE");
         write("G71\nG55\nDIAMOF");
     }
+    return;
 }
 
 export function compensation_chg(is_cutter,el){
     if (!is_cutter){
         if(el.length === 7 && el.every((x,i)=> i in el && x !== undefined && x.trim()!=="")){
-            write("For correction register nr. "+el[1].trim()+", tool tip quadrant is P"+el[2].trim()+", tool offset values are X"+el[3].trim()+", Y"+el[4].trim()+", Z"+el[5].trim()+", nose radius is "+el[6].trim());
+            writeComment("For correction register nr. "+el[1].trim()+", tool tip quadrant is P"+el[2].trim()+", tool offset values are X"+el[3].trim()+", Y"+el[4].trim()+", Z"+el[5].trim()+", nose radius is "+el[6].trim());
             return true;
         }
         else{
@@ -24,11 +25,11 @@ export function compensation_chg(is_cutter,el){
     }
     else{
         if(el.length === 8){
-            write("Cutter diameter is "+el[1].trim()+", corner radius is"+el[2].trim()+", horizontal distance between radius center point and tool axis is "+el[3].trim()+", vertical distance between radius center point and cutter tip is "+el[4].trim()+", angle of cutter tip is "+el[5].trim()+", flank angle is "+el[6].trim()+", tool height is "+el[7].trim());
+            writeComment("Cutter diameter is "+el[1].trim()+", corner radius is"+el[2].trim()+", horizontal distance between radius center point and tool axis is "+el[3].trim()+", vertical distance between radius center point and cutter tip is "+el[4].trim()+", angle of cutter tip is "+el[5].trim()+", flank angle is "+el[6].trim()+", tool height is "+el[7].trim());
             return true;
         }
         else if(el.length === 2){
-            write("Corner radius is "+el[1].trim());
+            writeComment("Corner radius is "+el[1].trim());
             return true;
         }
         else{
@@ -55,7 +56,7 @@ export function tlaxis(el){
 
 export function loadtl(el){
     if ((el.length == 3)&&(el[1].trim()!=="")&&(el[2].trim()!=="")){
-        write("For tool on slot nr."+el[1].trim()+" the set compensation register is: "+el[2].trim());
+        writeComment("For tool on slot nr."+el[1].trim()+" the set compensation register is: "+el[2].trim());
         return true;
     }
     else{
@@ -426,19 +427,6 @@ export function goto(ls_coord, coord, rapid, dim_typ, rapto, rapto_num, movement
             write("G1");
         }
     }
-    let additional;
-    let A;
-    let B;
-    let C;
-    if (coord.length === 6){
-        A = getAngl(+coord[4],+coord[5]);
-        B = getAngl(+coord[3],+coord[5]);
-        C = getAngl(+coord[3],+coord[4]);
-        additional = " A"+A+" B"+B+" C"+C;
-    }
-    else{
-        additional = "";
-    }
     if (rapto === true){
         let ratio;
         let rdtx;
@@ -482,6 +470,7 @@ export function spindle(typ, spindle){
         break;
 
         case "lock":
+            write("M05");
             write("WARNING no specific spindle LOCK syntacs, M05 was used\nM05");
         break;
 
@@ -513,11 +502,11 @@ export function spindle(typ, spindle){
             
         case "max":
             write("G26 "+spindle);
-        break;
+            return true;
 
         case "min":
             write("G25 "+spindle);
-        break;
+            return true;
     }
 }
 
@@ -554,7 +543,7 @@ export function coolant(typ, coolant){
 
         case "OFF":
             write("M9");
-            return [true, "M9"];
+            return [true, coolant+" "];
         default:
             return [false];
     }
@@ -611,6 +600,7 @@ export function cycle(name, general, specific, coords, tlaxis){
     let decrement;
     let decrement_limit;
     let D;
+    let tlax_vector;
 
     if (!retract){
         feed_2 = "rapid";
@@ -649,12 +639,12 @@ export function cycle(name, general, specific, coords, tlaxis){
     if (specific[0].trim()=== "CY3"){
         peck_d = true;
     }
-
-    if (Math.abs(+tlaxis[2])+Math.abs(+tlaxis[0])+Math.abs(+tlaxis[1]) !== 1) {
+    tlax_vector = checkVector(+tlaxis[0],+tlaxis[1],+tlaxis[2]);
+    if (!tlax_vector[2]) {
         wError("Tlaxis is not valid "+tlaxis);
         return ["tlaxisSum"];
     }
-    else if(Math.abs(+tlaxis[2])=== 1){
+    else if(tlax_vector[3]==="Z"){
         dir = "Z";
         if (+tlaxis[2] > 0){
             pos = 1;
@@ -663,7 +653,7 @@ export function cycle(name, general, specific, coords, tlaxis){
             pos = -1;
         }
     }
-    else if(Math.abs(+tlaxis[0])=== 1){
+    else if(tlax_vector[3]==="X"){
         dir = "X";
         if (+tlaxis[0] > 0){
             pos = 1;
@@ -672,7 +662,7 @@ export function cycle(name, general, specific, coords, tlaxis){
             pos = -1;
         }
     }
-    else if(Math.abs(+tlaxis[1])=== 1){
+    else if(tlax_vector[3]==="Y"){
         dir = "Y";
         if (+tlaxis[1] > 0){
             pos = 1;
@@ -680,10 +670,6 @@ export function cycle(name, general, specific, coords, tlaxis){
         else{
             pos = -1;
         }
-    }
-    else{
-        wError("ERROR: tlaxis not valid");
-        return ["tlaxisNot1"];
     }
 
     for (const set of coords){
@@ -717,15 +703,16 @@ export function cycle(name, general, specific, coords, tlaxis){
             let remaining = total_depth;
 
             while (remaining > 0){
-                if (!peck_d){
+                if (peck_d){
                     if (loop_nr <= decrement_limit && currentPeck >= 0.05 * peck){
                         currentPeck = peck * Math.pow((1 - decrement), loop_nr);
                     }
-                    loop_nr += 1;
                 }
                 else {
                     currentPeck = peck;
                 }
+
+                loop_nr += 1;
 
                 let peck_this = Math.min(currentPeck, remaining);
                 write("G1 " + dir + (peck_this * pos));

@@ -14,6 +14,7 @@ calculate axis for the sinus/cylindr which is the direction of the center line
 see how does catia define decrement
 see how catia defines decrement limit
 see how catia does helix turns, is it a decimal number or a whole number
+see how catia does delay in time is it ms or s
 catia start what is axis lock
                         axis move
                         nc machining axis does it matter
@@ -26,7 +27,7 @@ catia start what is axis lock
                         what are all coolant supply sytacs
 catia end
 add a logic for multi axis machines
-what if the circle is 180 or 360
+what if the circle in catia is 180 or 360
 Start making new parseline for other g code standards and apt file outputs -as you wish
 Check what encryption to different CNC----- programs use and then make like profiles, user just selects wheter to prepare it for winnc siemens etc and the output file is automatically set with correc extension and encryption
 Check what encryption to different CAM----- programs use and then make like profiles, user just selects what program he uses and the decryp and file extension are preset (so he just enters dwelltest and the input file is dwelltest.specificext)

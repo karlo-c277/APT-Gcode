@@ -165,16 +165,28 @@ export function checkVector(i,j,k){
     let isPlanar = false;
     let isSingle = false;
     let isCorrect = false;
+    let vector;
     if ((String(i).trim()!== "")&&(String(j).trim()!== "")&&(String(k).trim()!== "")&&((Math.abs(Math.pow(i,2) + Math.pow(j,2) + Math.pow(k,2) - 1)) < 0.01)){
-            isCorrect = true;
+        isCorrect = true;
+
         if ((i===0) || (j===0) || (k===0)){
             isPlanar = true;
-                if ((Math.abs(i) === 1) || (Math.abs(j) === 1) || (Math.abs(k) === 1)){
-                    isSingle = true;
-                }
+            
+            if ((Math.abs(i) === 1)){
+                isSingle = true;
+                vector = "X";
+            }
+            if ((Math.abs(j) === 1)){
+                isSingle = true;
+                vector = "Y";
+            }
+            if ((Math.abs(k) === 1)){
+                isSingle = true;
+                vector = "Z";
+            }
         }
     }
-    return [isCorrect,isPlanar,isSingle];
+    return [isCorrect,isPlanar,isSingle,vector];
 }
 
 
