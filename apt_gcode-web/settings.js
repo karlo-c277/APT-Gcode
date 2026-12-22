@@ -1,7 +1,7 @@
 export function getSettings(){
     const preset = document.getElementById("preset").value;
     const input = document.getElementById("apt-code-version").value;
-    const settings = {};
+    let settings = {};
 
     if (input === "catiav5_1_0"){
         settings = {

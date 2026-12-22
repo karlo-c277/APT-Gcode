@@ -442,13 +442,13 @@ export function goto(ls_coord, coord, rapid, dim_typ, rapto, rapto_num, movement
             rdty = ratio*dty+ +coord[1];
             rdtz = ratio*dtz+ +coord[2];
             write("G0");
-            write("X" + rdtx + " Y" + rdty + " Z" + rdtz+additional);
+            write("X" + rdtx + " Y" + rdty + " Z" + rdtz);
             if (move==="G1"){
                 write("G1");
             }
         }
     }
-    write("X"+ coord[0] + " Y" + coord[1] + " Z" + coord[2]+additional);
+    write("X"+ coord[0] + " Y" + coord[1] + " Z" + coord[2]);
     
     return [dim,move];
 
