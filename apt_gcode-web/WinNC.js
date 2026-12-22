@@ -1,7 +1,7 @@
 import {write, wError, checkVector, getPlane, getAngl, findDirection} from "./output.js";
 
 export function header(){
-    let name = document.getElementById("customFilename").value.trim()
+    const name = document.getElementById("filename").files[0]?.name ?? "";
     if (document.getElementById("preset").value === "custom"){
         write(document.getElementById("output_header").value);
     }
