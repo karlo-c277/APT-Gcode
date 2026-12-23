@@ -1,4 +1,4 @@
-import {write, wError, checkVector, getPlane, getAngl, findDirection} from "./output.js";
+import {write, wError, checkVector, getPlane, getAngl, findDirection, checkElements} from "./output.js";
 
 export function header(){
     const name = document.getElementById("filename").files[0]?.name ?? "";
@@ -15,7 +15,8 @@ export function header(){
 
 export function compensation_chg(is_cutter,el){
     if (!is_cutter){
-        if(el.length === 7 && el.every((x,i)=> i in el && x !== undefined && x.trim()!=="")){
+        let D = checkElements(el,7);
+        if(D[2] === 7 && D[0]){
             writeComment("For correction register nr. "+el[1].trim()+", tool tip quadrant is P"+el[2].trim()+", tool offset values are X"+el[3].trim()+", Y"+el[4].trim()+", Z"+el[5].trim()+", nose radius is "+el[6].trim());
             return true;
         }
@@ -24,11 +25,11 @@ export function compensation_chg(is_cutter,el){
         }
     }
     else{
-        if(el.length === 8){
+        if(D[2] === 8){
             writeComment("Cutter diameter is "+el[1].trim()+", corner radius is"+el[2].trim()+", horizontal distance between radius center point and tool axis is "+el[3].trim()+", vertical distance between radius center point and cutter tip is "+el[4].trim()+", angle of cutter tip is "+el[5].trim()+", flank angle is "+el[6].trim()+", tool height is "+el[7].trim());
             return true;
         }
-        else if(el.length === 2){
+        else if(D[2] === 8){
             writeComment("Corner radius is "+el[1].trim());
             return true;
         }
@@ -40,7 +41,8 @@ export function compensation_chg(is_cutter,el){
 
 export function tlaxis(el){
     let vals;
-    if (el.length === 4){
+    let D = checkElements(el,4);
+    if (D[0]){
         vals = checkVector(+el[1],+el[2],+el[3]);
         if (!vals[2]){
             return [false, "notSingleVec"];
@@ -49,13 +51,17 @@ export function tlaxis(el){
             return [true,+el[1],+el[2],+el[3]];
         }
     }
-    else{
+    else if (D[2]!==4){
         return [false, "length"];
+    }
+    else{
+        return [false, "empty"];
     }
 }
 
 export function loadtl(el){
-    if ((el.length == 3)&&(el[1].trim()!=="")&&(el[2].trim()!=="")){
+    let D = checkElements(el, 3);
+    if (D[0]){
         writeComment("For tool on slot nr."+el[1].trim()+" the set compensation register is: "+el[2].trim());
         return true;
     }
@@ -65,7 +71,8 @@ export function loadtl(el){
 }
 
 export function selectl(el){
-    if (el != "undefined" && el.trim()!== ""){
+    let D = checkElements(el, 1);
+    if (D[0]){
         writeComment(";"+el);
         return true;
     }
@@ -75,7 +82,8 @@ export function selectl(el){
 }
 
 export function insideToler(el){
-    if (el != "undefined" && el.trim()!== ""){
+    let D = checkElements(el, 1);
+    if (D[0]){
         writeComment("Inside path tolerance is "+el);
         return true;
     }
@@ -85,7 +93,8 @@ export function insideToler(el){
 }
 
 export function outsideToler(el){
-    if (el != "undefined" && el.trim()!== ""){
+    let D = checkElements(el, 1);
+    if (D[0]){
         writeComment("Outside path tolerance is "+el);
         return true;
     }
@@ -95,7 +104,8 @@ export function outsideToler(el){
 }
 
 export function Toler(el){
-    if (el != "undefined" && el.trim()!== ""){
+    let D = checkElements(el, 1);
+    if (D[0]){
         writeComment("Path tolerance is "+el);
         return true;
     }
@@ -105,7 +115,8 @@ export function Toler(el){
 }
 
 export function programEnd(el){
-    if (el){
+    let D = checkElements(el, 1);
+    if (D[0]){
         write("M30");
         return true;
     }
@@ -116,7 +127,8 @@ export function programEnd(el){
 }
 
 export function partno(el){
-    if (el != "undefined" || el.trim()!== ""){
+    let D = checkElements(el, 1);
+    if (D[0]){
         writeComment(el);
         return true;
     }
@@ -158,6 +170,12 @@ export function circle(line, start_x, start_y, start_z, tan_x, tan_y, tan_z, ls_
         const i = elements.indexOf(r);
         if (i !== -1) elements.splice(i, 1);
         });
+    }
+
+    let E = checkElements(elements, 15);
+    if (!E){
+        wError("ERROR with elements expected 15 elements\n"+E[1]);
+        return [false];
     }
 
     let center_x = +elements[3];

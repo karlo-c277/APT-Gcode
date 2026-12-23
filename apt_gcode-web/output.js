@@ -226,4 +226,26 @@ export function getAngl(v_hor, v_vert){
     }
     return angl;
 }
+
+export function checkElements(elements, nr){
+    let el_nr = elements.length;
+    let i = 0;
+    let returning = [];
+    let isOk = true;
+    for (i; i<nr; i++){
+        if (elements[i] != null || elements[i].trim()!== ""){
+            if (Number.isFinite(Number(elements[i]))){
+                returning.push({[i+1]: "number"});
+            }
+            else{
+                returning.push({[i+1]: "string"});
+            }
+        }
+        else{
+            returning.push({[i+1]:"error"});
+            isOk = false;
+        }
+    }
+    return [isOk, returning, el_nr];
+}
 {}

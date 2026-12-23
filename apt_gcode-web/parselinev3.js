@@ -79,6 +79,9 @@ export class catiav5_1_0{
                     if (D[1] === "notSingleVec"){
                         wError("ERROR with TLAXIS-given vectors indicate multi axial tool axis, which is not supported\n*"+line);
                     }
+                    else if (D[1] === "empty"){
+                        wError("ERROR there are empty elements\n"+line+"\n"+elements2);
+                    }
                     else{
                         wError("ERROR with TLAXIS-given vectors aren't complete\n*"+line+"\n"+elements2);
                     }
