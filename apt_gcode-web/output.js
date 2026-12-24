@@ -227,25 +227,32 @@ export function getAngl(v_hor, v_vert){
     return angl;
 }
 
-export function checkElements(elements, nr){
+export function checkElements(elements, nr, are_numbers, are_words){
     let el_nr = elements.length;
     let i = 0;
     let returning = [];
     let isOk = true;
+    let nr_correct = 0;
+    let num = true;
+    let str = true;
     for (i; i<nr; i++){
-        if (elements[i] != null || elements[i].trim()!== ""){
+        if (elements[i] && elements[i].trim() !== ""){
             if (Number.isFinite(Number(elements[i]))){
                 returning.push({[i+1]: "number"});
+                num = are_numbers?.includes(i--);
             }
             else{
                 returning.push({[i+1]: "string"});
+                str = are_words?.includes(i--);
             }
+            nr_correct++;
         }
         else{
             returning.push({[i+1]:"error"});
             isOk = false;
         }
     }
-    return [isOk, returning, el_nr];
+
+    return [isOk, returning, el_nr, nr_correct, num, str];
 }
 {}

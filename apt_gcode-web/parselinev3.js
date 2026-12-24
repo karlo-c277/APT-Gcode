@@ -294,11 +294,14 @@ export class catiav5_1_0{
 
                         D = spindle("set", spindl);
                         if(!D[0]){
-                            if (D[1].trim()==="typ"){
+                            if (D[1]==="typ"){
                                 wError("Unknown spindle type (sfm/rpm)\n"+line);
                             }
-                            else if (D[1].trim()==="dir"){
+                            else if (D[1]==="dir"){
                                 wError("Unknown spindle type (clw/cclw)\n"+line);
+                            }
+                            else if (D[1]==="elements"){
+                                wError("Incorrect elements, expected element count 3\n"+line);
                             }
                         }
                         else{
@@ -414,6 +417,9 @@ export class catiav5_1_0{
                     case "END":
                         D = cycle(this.cyc_name, this.cyc_data, this.cyc_specific, this.cyc_coord, this.tool_axis);
                     break;
+                }
+                if(D[0]!==true){
+                    wError(D);
                 }
 
             break;

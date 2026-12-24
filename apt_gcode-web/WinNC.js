@@ -473,9 +473,10 @@ export function goto(ls_coord, coord, rapid, dim_typ, rapto, rapto_num, movement
 }
 
 export function spindle(typ, spindle){
+    let D = checkElements(spindle, 3);
     switch (typ){
         case "on":
-            if (spindle.length === 3){
+            if (D[0]){
                     write(spindle[0]+" "+spindle[1]+" S"+spindle[2]);
                     return [true];
             }
@@ -495,6 +496,10 @@ export function spindle(typ, spindle){
         case "set":
             let el1;
             let el3;
+            if (!D[0]){
+                return [false, "elements"];
+            }
+
             if(spindle[0].trim() === "RPM"){
                 el1 = "G97";
             }
@@ -591,7 +596,25 @@ export function delay(val, typ){
 }
 
 export function cycle(name, general, specific, coords, tlaxis){
-    
+    let C_gen = checkElements(general, 8, [1,2,3,5,7,8], [4,6]);
+    if (!C_gen[0]){
+        wError(C_gen);
+        return ["checkGeneral","count"];
+    }
+    else{
+        if (!C_gen[4]&&!C_gen[5]){
+            wError("Incorrect word(4,6th) and number(1,2,3,5,7,8th) placement\n"+C_gen);
+            return ["checkGeneral","missAll"];
+        }
+        if (!C_gen[4]){
+            wError("Incorrect number(1,2,3,5,7,8th) placement\n"+C_gen);
+            return ["checkGeneral","missNum"];
+        }
+        if (!C_gen[5]){
+            wError("Incorrect word(4,6th) placement\n"+C_gen);
+            return ["checkGeneral","missString"];
+        }
+    }
     if (name){
         write(";"+name);
     }
@@ -619,12 +642,32 @@ export function cycle(name, general, specific, coords, tlaxis){
     let decrement_limit;
     let D;
     let tlax_vector;
+    let C_spec;
 
     if (!retract){
         feed_2 = "rapid";
     }
     switch (specific[0].trim()){
         case "CY1":
+            C_spec = checkElements(specific, 4, [2,3,4], [1]);
+            if (!C_spec[0]){
+                wError(C_spec);
+                return ["checkSpecific","count"];
+            }
+            else{
+                if (!C_spec[4]&&!C_spec[5]){
+                    wError("Incorrect word(1st) and number(2,3,4th) placement\n"+C_spec);
+                    return ["checkSpecific","missAll"];
+                }
+                if (!C_spec[4]){
+                    wError("Incorrect number(2,3,4th) placement\n"+C_spec);
+                    return ["checkSpecific","missNum"];
+                }
+                if (!C_spec[5]){
+                    wError("Incorrect word(1st) placement\n"+C_spec);
+                    return ["checkSpecific","missString"];
+                }
+            }           
             dwell = true;
             if (+specific[1] === 1){
                 cyc_dwell = "G4 S"+ specific[2].trim();
@@ -637,7 +680,58 @@ export function cycle(name, general, specific, coords, tlaxis){
             }
         break;
         case "CY2":
+            C_spec = checkElements(specific, 5, [2,3,4,5], [1]);
+            if (!C_spec[0]){
+                wError(C_spec);
+                return ["checkSpecific","count"];
+            }
+            else{
+                if (!C_spec[4]&&!C_spec[5]){
+                    wError("Incorrect word(1st) and number(2,3,4,5th) placement\n"+C_spec);
+                    return ["checkSpecific","missAll"];
+                }
+                if (!C_spec[4]){
+                    wError("Incorrect number(2,3,4,5th) placement\n"+C_spec);
+                    return ["checkSpecific","missNum"];
+                }
+                if (!C_spec[5]){
+                    wError("Incorrect word(1st) placement\n"+C_spec);
+                    return ["checkSpecific","missString"];
+                }
+            }
+            dwell = true;
+            peck_y = true;
+            if (+specific[1] === 1){
+                cyc_dwell = "G4 S"+ specific[2].trim();
+            }
+            else if (+specific[1] === 2){
+                cyc_dwell = "G4 R"+ specific[3].trim();
+            }
+            else{
+                cyc_dwell = "";
+            }
+            peck = +specific[4];
+        break;
         case "CY3":
+            C_spec = checkElements(specific, 7, [2,3,4,5,6,7], [1]);
+            if (!C_spec[0]){
+                wError(C_spec);
+                return ["checkSpecific","count"];
+            }
+            else{
+                if (!C_spec[4]&&!C_spec[5]){
+                    wError("Incorrect word(1st) and number(2,3,4,5,6,7th) placement\n"+C_spec);
+                    return ["checkSpecific","missAll"];
+                }
+                if (!C_spec[4]){
+                    wError("Incorrect number(2,3,4,5,6,7th) placement\n"+C_spec);
+                    return ["checkSpecific","missNum"];
+                }
+                if (!C_spec[5]){
+                    wError("Incorrect word(1st) placement\n"+C_spec);
+                    return ["checkSpecific","missString"];
+                }
+            }
             dwell = true;
             peck_y = true;
             if (+specific[1] === 1){
@@ -652,10 +746,8 @@ export function cycle(name, general, specific, coords, tlaxis){
             peck = +specific[4];
             decrement = +specific[5];
             decrement_limit = +specific[6];
+            peck_d = true;
         break;
-    }
-    if (specific[0].trim()=== "CY3"){
-        peck_d = true;
     }
     tlax_vector = checkVector(+tlaxis[0],+tlaxis[1],+tlaxis[2]);
     if (!tlax_vector[2]) {
@@ -768,6 +860,7 @@ export function cycle(name, general, specific, coords, tlaxis){
             write(coord);
         }
     }
+    return [true];
 }
 
 export function psis(i,j,k){
@@ -806,7 +899,6 @@ export function cutcom(value, general, ps, ds){
         case "ON":
             write(general);
             return [true, general, ps, ds];
-            return 
         case "LEFT":
             write("G41");
             return [true, "G41", ps, ds];
